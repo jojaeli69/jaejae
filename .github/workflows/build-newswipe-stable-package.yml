@@ -1,7 +1,7 @@
-name: Build NewSwipe 2.3.1 direct translation
+name: Build NewSwipe 2.3.2 direct translation
 on:
   push:
-    branches: [newswipe-v231-brackets]
+    branches: [newswipe-v232-adjacent-brackets]
     paths: ['.github/workflows/build-newswipe-stable-package.yml']
   workflow_dispatch:
 
@@ -81,7 +81,7 @@ jobs:
               file.write_text(source.replace(old, new))
           replace("keyboard/KeyboardLayout.java",
                   '{"!", "@", "#", "~", "%", "^", "&", "*", "(", ")"}',
-                  '{"!", "@", "#", "[", "%", "]", "&", "*", "(", ")"}')
+                  '{"!", "@", "#", "%", "[", "]", "&", "*", "(", ")"}')
           replace("keyboard/KeyboardLayout.java",
                   '{"€", "£", "¥", "°", "※", "★", "☆", "÷", "×", "="}',
                   '{"€", "£", "¥", "°", "※", "~", "^", "÷", "×", "="}')
@@ -169,8 +169,8 @@ jobs:
           s = s.replace("        versionCode = 21", "        ndk {\n            abiFilters.add(\"arm64-v8a\")\n        }\n        versionCode = 21")
           s = s.replace('applicationId = "com.alternative_studios.newswipe"',
                         'applicationId = "com.alternative_studios.newswipe.personal"')
-          s = s.replace("versionCode = 21", "versionCode = 121")
-          s = s.replace('versionName = "1.9.1"', 'versionName = "2.3.1-stable"')
+          s = s.replace("versionCode = 21", "versionCode = 122")
+          s = s.replace('versionName = "1.9.1"', 'versionName = "2.3.2-stable"')
           # No changing debug suffix: stable package ID must stay constant.
           p.write_text(s)
           Path("app/src/debug/res/values").mkdir(parents=True, exist_ok=True)
