@@ -1,7 +1,7 @@
-name: Build NewSwipe 2.3.0 direct translation
+name: Build NewSwipe 2.3.1 direct translation
 on:
   push:
-    branches: [newswipe-v230-long-translation]
+    branches: [newswipe-v231-brackets]
     paths: ['.github/workflows/build-newswipe-stable-package.yml']
   workflow_dispatch:
 
@@ -71,6 +71,29 @@ jobs:
           python3 ../newswipe/bigger_comma_symmetric_v215.py
           python3 ../newswipe/balanced_language_key_v216.py
           python3 ../newswipe/resize_symbol_enter_v217.py
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("app/src/main/java/com/alternative_studios/newswipe")
+          def replace(path, old, new):
+              file = root / path
+              source = file.read_text()
+              assert source.count(old) == 1, (path, old)
+              file.write_text(source.replace(old, new))
+          replace("keyboard/KeyboardLayout.java",
+                  '{"!", "@", "#", "~", "%", "^", "&", "*", "(", ")"}',
+                  '{"!", "@", "#", "[", "%", "]", "&", "*", "(", ")"}')
+          replace("keyboard/KeyboardLayout.java",
+                  '{"€", "£", "¥", "°", "※", "★", "☆", "÷", "×", "="}',
+                  '{"€", "£", "¥", "°", "※", "~", "^", "÷", "×", "="}')
+          replace("NewSwipeIME.java",
+                  'case Key.LANGUAGE:\n                toggleLanguage();',
+                  'case Key.LANGUAGE:\n                toggleLanguage();\n'
+                  '                if (layoutKind == KeyboardLayout.SYMBOLS\n'
+                  '                        || layoutKind == KeyboardLayout.SYMBOLS_2) {\n'
+                  '                    setLayoutKind(lettersKind());\n'
+                  '                    updateAutoCap();\n'
+                  '                }')
+          PY
           python3 ../newswipe/fix_translation_v218.py
           python3 ../newswipe/fix_mlkit_release_npe_v219.py
           python3 ../newswipe/samsung_pass_popup_v220.py
@@ -146,8 +169,8 @@ jobs:
           s = s.replace("        versionCode = 21", "        ndk {\n            abiFilters.add(\"arm64-v8a\")\n        }\n        versionCode = 21")
           s = s.replace('applicationId = "com.alternative_studios.newswipe"',
                         'applicationId = "com.alternative_studios.newswipe.personal"')
-          s = s.replace("versionCode = 21", "versionCode = 120")
-          s = s.replace('versionName = "1.9.1"', 'versionName = "2.3.0-stable"')
+          s = s.replace("versionCode = 21", "versionCode = 121")
+          s = s.replace('versionName = "1.9.1"', 'versionName = "2.3.1-stable"')
           # No changing debug suffix: stable package ID must stay constant.
           p.write_text(s)
           Path("app/src/debug/res/values").mkdir(parents=True, exist_ok=True)
